@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitob o'qish - Smart Library Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/reader-pro.css">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="reader-nav">
+        <div class="container-fluid">
+            <div class="nav-left">
+                <a href="user-dashboard.html" class="btn-back">
+                    <i class="fas fa-arrow-left"></i> Orqaga
+                </a>
+                <div class="book-info-mini">
+                    <h6 id="navBookTitle">Kitob nomi</h6>
+                    <small id="navBookAuthor">Muallif</small>
+                </div>
+            </div>
+            
+            <div class="nav-center">
+                <div class="reading-progress-bar">
+                    <div class="progress-fill" id="topProgressBar"></div>
+                </div>
+                <span class="progress-text" id="progressText">0%</span>
+            </div>
+            
+            <div class="nav-right">
+                <button class="btn-icon" onclick="toggleBookmark()" title="Xatcho'p">
+                    <i class="fas fa-bookmark"></i>
+                </button>
+                <button class="btn-icon" onclick="toggleNotes()" title="Izohlar">
+                    <i class="fas fa-sticky-note"></i>
+                </button>
+                <button class="btn-icon" onclick="toggleSettings()" title="Sozlamalar">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Reader -->
+    <div class="reader-container" id="readerContainer">
+        <div class="reader-content" id="readerContent">
+            <h1 id="bookTitle" class="book-title-main">Kitob nomi</h1>
+            <p class="book-author-main">
+                <i class="fas fa-user"></i> <span id="bookAuthor">Muallif</span>
+            </p>
+            
+            <!-- Book Rating -->
+            <div class="book-rating-section">
+                <div class="rating-display">
+                    <div class="stars" id="bookStars"></div>
+                    <span class="rating-text" id="ratingText">0.0</span>
+                    <span class="rating-count" id="ratingCount">(0 baho)</span>
+                </div>
+                <button class="btn btn-sm btn-outline-primary" onclick="showRatingModal()">
+                    <i class="fas fa-star"></i> Baholash
+                </button>
+            </div>
+            
+            <hr>
+            
+            <div id="bookText" class="book-text-content">
+                <!-- Book content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Side Panel - Bookmarks & Notes -->
+    <div class="side-panel" id="sidePanel">
+        <div class="panel-header">
+            <h5 id="panelTitle">Xatcho'plar</h5>
+            <button class="btn-close-panel" onclick="closeSidePanel()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="panel-content" id="panelContent">
+            <!-- Dynamic content -->
+        </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-content">
+            <h5><i class="fas fa-cog"></i> O'qish sozlamalari</h5>
+            
+            <div class="setting-group">
+                <label>Shrift o'lchami</label>
+                <div class="font-size-controls">
+                    <button onclick="changeFontSize(-2)"><i class="fas fa-minus"></i></button>
+                    <span id="fontSizeDisplay">18px</span>
+                    <button onclick="changeFontSize(2)"><i class="fas fa-plus"></i></button>
+                </div>
+            </div>
+            
+            <div class="setting-group">
+                <label>Shrift turi</label>
+                <select class="form-select" id="fontFamily" onchange="changeFontFamily()">
+                    <option value="'Segoe UI', sans-serif">Segoe UI</option>
+                    <option value="Georgia, serif">Georgia</option>
+                    <option value="'Times New Roman', serif">Times New Roman</option>
+                    <option value="Arial, sans-serif">Arial</option>
+                </select>
+            </div>
+            
+            <div class="setting-group">
+                <label>Qora rejim</label>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="darkMode" onchange="toggleDarkMode()">
+                </div>
+            </div>
+            
+            <div class="setting-group">
+                <label>Qator oralig'i</label>
+                <input type="range" class="form-range" min="1.4" max="2.2" step="0.2" value="1.8" id="lineHeight" onchange="changeLineHeight()">
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating Modal -->
+    <div class="modal fade" id="ratingModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-star"></i> Kitobni baholang</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="rating-stars-large" id="ratingStarsInput">
+                        <i class="far fa-star" data-rating="1"></i>
+                        <i class="far fa-star" data-rating="2"></i>
+                        <i class="far fa-star" data-rating="3"></i>
+                        <i class="far fa-star" data-rating="4"></i>
+                        <i class="far fa-star" data-rating="5"></i>
+                    </div>
+                    <p class="text-center mt-3" id="ratingLabel">Yulduzni tanlang</p>
+                    
+                    <div class="mt-4">
+                        <label class="form-label">Sharh qoldiring (ixtiyoriy)</label>
+                        <textarea class="form-control" id="reviewText" rows="4" placeholder="Kitob haqida fikringiz..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+                    <button type="button" class="btn btn-primary" onclick="submitRating()">
+                        <i class="fas fa-check"></i> Yuborish
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/books-content.js"></script>
+    <script src="js/pro-features.js"></script>
+    <script src="js/reader-pro.js"></script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitob o'qish - Smart Library</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .reader-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            min-height: 100vh;
+            padding: 40px;
+        }
+        .reader-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .reader-controls {
+            display: flex;
+            gap: 10px;
+        }
+        .reader-controls button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #667eea;
+            color: white;
+        }
+        .reader-controls button:hover {
+            background: #764ba2;
+        }
+        .reader-content {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #374151;
+            text-align: justify;
+        }
+        .reader-content h2 {
+            margin-top: 30px;
+            margin-bottom: 20px;
+            color: #1f2937;
+        }
+        .reader-content p {
+            margin-bottom: 20px;
+        }
+        .audio-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .play-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .play-btn:hover {
+            background: #764ba2;
+            transform: scale(1.1);
+        }
+        .progress-bar-container {
+            flex: 1;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: #667eea;
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.1s;
+        }
+        .time-display {
+            font-size: 14px;
+            color: #6b7280;
+        }
+        .favorite-btn {
+            background: transparent;
+            border: 2px solid #ef4444;
+            color: #ef4444;
+        }
+        .favorite-btn.active {
+            background: #ef4444;
+            color: white;
+        }
+        .font-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .font-controls button {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+    <div class="reader-container">
+        <div class="reader-header">
+            <div>
+                <a href="user-dashboard.html" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Orqaga
+                </a>
+            </div>
+            <div class="reader-controls">
+                <div class="font-controls">
+                    <button onclick="changeFontSize(-2)" title="Kichikroq">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <button onclick="changeFontSize(2)" title="Kattaroq">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <button id="favoriteBtn" class="favorite-btn" onclick="toggleFavorite()">
+                    <i class="fas fa-heart"></i>
+                </button>
+                <button onclick="showVoiceSettings()" title="Ovoz sozlamalari">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <button onclick="toggleAudio()" id="audioToggleBtn">
+                    <i class="fas fa-headphones"></i> Audio
+                </button>
+            </div>
+        </div>
+
+        <div class="reader-content" id="readerContent">
+            <h1 id="bookTitle">Kitob nomi</h1>
+            <p class="text-muted"><i class="fas fa-user"></i> <span id="bookAuthor">Muallif</span></p>
+            <hr>
+            
+            <div id="bookText">
+                <!-- Book content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Player -->
+    <div class="audio-player" id="audioPlayer" style="display: none;">
+        <div class="audio-controls">
+            <button class="play-btn" id="playBtn" onclick="togglePlay()">
+                <i class="fas fa-play"></i>
+            </button>
+            <div class="progress-bar-container" onclick="seekAudio(event)">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+            <div class="time-display">
+                <span id="currentTime">0:00</span> / <span id="totalTime">0:00</span>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" onclick="changeSpeed()">
+                <i class="fas fa-tachometer-alt"></i> <span id="speedDisplay">1x</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Voice Settings Modal -->
+    <div class="admin-modal" id="voiceModal">
+        <div class="admin-modal-content" style="width: 500px;">
+            <span class="close-modal" onclick="closeVoiceSettings()">&times;</span>
+            <h4><i class="fas fa-microphone"></i> Ovoz Sozlamalari</h4>
+            
+            <div class="form-group">
+                <label><i class="fas fa-user-circle"></i> Ovoz tanlash</label>
+                <select class="form-control" id="voiceSelect" onchange="previewVoice()">
+                    <option value="">Ovozlarni yuklash...</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-tachometer-alt"></i> Tezlik: <span id="rateValue">1.0</span>x</label>
+                <input type="range" class="form-control" id="rateSlider" min="0.5" max="2" step="0.1" value="1" oninput="updateRate(this.value)">
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-music"></i> Balandlik: <span id="pitchValue">1.0</span></label>
+                <input type="range" class="form-control" id="pitchSlider" min="0.5" max="2" step="0.1" value="1.1" oninput="updatePitch(this.value)">
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-volume-up"></i> Ovoz balandligi: <span id="volumeValue">100</span>%</label>
+                <input type="range" class="form-control" id="volumeSlider" min="0" max="1" step="0.1" value="1" oninput="updateVolume(this.value)">
+            </div>
+            
+            <button class="btn btn-primary btn-login" onclick="testVoice()">
+                <i class="fas fa-play"></i> Sinab ko'rish
+            </button>
+            
+            <button class="btn btn-success btn-login" onclick="saveVoiceSettings()">
+                <i class="fas fa-save"></i> Saqlash
+            </button>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/books-content.js"></script>
+    <script src="js/reader.js"></script>
+</body>
+</html>
+
+
+<style>
+/* Additional Voice Settings Styles */
+.voice-info {
+    background: #f3f4f6;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.voice-info h5 {
+    color: var(--primary);
+    margin-bottom: 10px;
+}
+
+.voice-info p {
+    margin: 5px 0;
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.recommended-badge {
+    background: var(--success);
+    color: white;
+    padding: 3px 10px;
+    border-radius: 15px;
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+.voice-quality-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.quality-high {
+    background: var(--success);
+}
+
+.quality-medium {
+    background: var(--warning);
+}
+
+.quality-low {
+    background: var(--danger);
+}
+</style>

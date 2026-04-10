@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Smart Library</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body class="dashboard">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-shield-alt"></i> Admin Panel
+            </a>
+            <div class="user-info">
+                <div class="user-avatar">A</div>
+                <span class="text-white">Administrator</span>
+                <button class="btn btn-outline-light btn-sm" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Chiqish
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar">
+                <ul class="sidebar-menu">
+                    <li><a href="#" class="active" data-section="dashboard"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+                    <li><a href="#" data-section="books"><i class="fas fa-book"></i> Kitoblar</a></li>
+                    <li><a href="#" data-section="add-book"><i class="fas fa-plus-circle"></i> Kitob qo'shish</a></li>
+                    <li><a href="#" data-section="users"><i class="fas fa-users"></i> Foydalanuvchilar</a></li>
+                    <li><a href="#" data-section="categories"><i class="fas fa-tags"></i> Kategoriyalar</a></li>
+                </ul>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 p-4">
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-book"></i>
+                        <h3 id="totalBooks">0</h3>
+                        <p>Jami kitoblar</p>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+                        <i class="fas fa-users"></i>
+                        <h3 id="totalUsers">0</h3>
+                        <p>Foydalanuvchilar</p>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                        <i class="fas fa-headphones"></i>
+                        <h3 id="totalAudio">0</h3>
+                        <p>Audio kitoblar</p>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                        <i class="fas fa-eye"></i>
+                        <h3 id="totalViews">0</h3>
+                        <p>Ko'rishlar</p>
+                    </div>
+                </div>
+
+                <!-- Add Book Form -->
+                <div class="admin-card" id="addBookSection">
+                    <h4 class="mb-4"><i class="fas fa-plus-circle"></i> Yangi kitob qo'shish</h4>
+                    
+                    <form id="addBookForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label"><i class="fas fa-book"></i> Kitob nomi</label>
+                                <input type="text" class="form-control" id="bookTitle" required placeholder="Kitob nomini kiriting">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label"><i class="fas fa-user"></i> Muallif</label>
+                                <input type="text" class="form-control" id="bookAuthor" required placeholder="Muallif ismini kiriting">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label"><i class="fas fa-list"></i> Kategoriya</label>
+                                <select class="form-control" id="bookCategory" required>
+                                    <option value="fiction">Badiiy adabiyot</option>
+                                    <option value="science">Ilmiy</option>
+                                    <option value="history">Tarix</option>
+                                    <option value="tech">Texnologiya</option>
+                                    <option value="business">Biznes</option>
+                                    <option value="children">Bolalar uchun</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label"><i class="fas fa-image"></i> Rasm URL</label>
+                                <input type="url" class="form-control" id="bookImage" placeholder="https://example.com/image.jpg">
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label"><i class="fas fa-align-left"></i> Tavsif</label>
+                                <textarea class="form-control" id="bookDescription" rows="3" placeholder="Kitob haqida qisqacha ma'lumot"></textarea>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label"><i class="fas fa-file-alt"></i> Kitob matni</label>
+                                <textarea class="form-control" id="bookContent" rows="10" placeholder="Kitob matnini kiriting (HTML formatida)"></textarea>
+                                <small class="text-muted">HTML teglari ishlatishingiz mumkin: &lt;h2&gt;, &lt;p&gt;, &lt;strong&gt; va h.k.</small>
+                            </div>
+                            <div class="col-md-12">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-save"></i> Kitobni saqlash
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Books List -->
+                <div class="admin-card" id="booksListSection" style="display: none;">
+                    <h4 class="mb-4"><i class="fas fa-book"></i> Barcha kitoblar</h4>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Rasm</th>
+                                    <th>Nomi</th>
+                                    <th>Muallif</th>
+                                    <th>Kategoriya</th>
+                                    <th>Audio</th>
+                                    <th>Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="booksTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/books-content.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin-simple.js"></script>
+</body>
+</html>
